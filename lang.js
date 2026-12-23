@@ -1,0 +1,45 @@
+// Every word shown in the game, in five languages. Colours: red, green, yellow, blue.
+window.LANGS = {
+  en: {
+    label: 'English', by: 'Sumon Bot', who: 'Play against', modeBot: 'Computer', modeFriends: 'Friends, one phone',
+    total: 'Players', count: n => n, play: 'Play', resume: 'Continue last game', menu: 'Menu', sound: 'Sound', roll: 'Roll the dice', language: 'Language',
+    you: 'You', bot: 'Bot', colors: ['Red', 'Green', 'Yellow', 'Blue'], ranks: ['1st', '2nd', '3rd', '4th'],
+    rolling: p => `${p} is rolling…`, yourTurn: 'Your turn, tap the dice', tapDice: p => `${p}: tap the dice`,
+    threeSixes: 'Three sixes in a row! Turn lost', noMove: n => `Rolled ${n}, no token can move`, pick: n => `Rolled ${n}. Which token?`,
+    cut: p => `${p} captured a token!`, home: 'A token is home!', youWin: 'You win!', wins: p => `${p} wins!`, again: 'Play again',
+  },
+  bn: {
+    label: 'বাংলা', by: 'সুমন বট', who: 'কার সঙ্গে খেলবেন?', modeBot: 'কম্পিউটার', modeFriends: 'বন্ধুরা, এক ফোনে',
+    total: 'মোট খেলোয়াড়', count: n => `${n} জন`, play: 'খেলা শুরু', resume: 'আগের খেলায় ফিরুন', menu: 'মেনু', sound: 'শব্দ', roll: 'ছক্কা চালুন', language: 'ভাষা',
+    digits: '০১২৩৪৫৬৭৮৯',
+    you: 'আপনি', bot: 'বট', colors: ['লাল', 'সবুজ', 'হলুদ', 'নীল'], ranks: ['১ম', '২য়', '৩য়', '৪র্থ'],
+    rolling: p => `${p} চালছে…`, yourTurn: 'আপনার পালা, ছক্কায় চাপ দিন', tapDice: p => `${p}: ছক্কায় চাপ দিন`,
+    threeSixes: 'পরপর তিনটা ছয়! পালা গেল', noMove: n => `${n} পড়ল, চালার মতো গুটি নেই`, pick: n => `${n} পড়েছে, কোন গুটি চালবেন?`,
+    cut: p => `${p} গুটি কেটেছে!`, home: 'গুটি ঘরে পৌঁছেছে!', youWin: 'আপনি জিতেছেন!', wins: p => `${p} জিতেছে!`, again: 'আবার খেলুন',
+  },
+  ru: {
+    label: 'Русский', by: 'Сумон Бот', who: 'С кем играть?', modeBot: 'Компьютер', modeFriends: 'Друзья, один телефон',
+    total: 'Игроков', count: n => n, play: 'Играть', resume: 'Продолжить игру', menu: 'Меню', sound: 'Звук', roll: 'Бросить кубик', language: 'Язык',
+    you: 'Вы', bot: 'Бот', colors: ['Красный', 'Зелёный', 'Жёлтый', 'Синий'], ranks: ['1-й', '2-й', '3-й', '4-й'],
+    rolling: p => `${p} бросает кубик…`, yourTurn: 'Ваш ход, нажмите на кубик', tapDice: p => `${p}: нажмите на кубик`,
+    threeSixes: 'Три шестёрки подряд! Ход потерян', noMove: n => `Выпало ${n}, ходить нечем`, pick: n => `Выпало ${n}. Какой фишкой ходить?`,
+    cut: p => `${p}: фишка соперника сбита!`, home: 'Фишка дома!', youWin: 'Вы победили!', wins: p => `${p} побеждает!`, again: 'Играть снова',
+  },
+  tr: {
+    label: 'Türkçe', by: 'Sumon Bot', who: 'Kiminle oynayacaksınız?', modeBot: 'Bilgisayar', modeFriends: 'Arkadaşlar, tek telefon',
+    total: 'Oyuncu sayısı', count: n => n, play: 'Oyna', resume: 'Son oyuna devam et', menu: 'Menü', sound: 'Ses', roll: 'Zarı at', language: 'Dil',
+    you: 'Siz', bot: 'Bot', colors: ['Kırmızı', 'Yeşil', 'Sarı', 'Mavi'], ranks: ['1.', '2.', '3.', '4.'],
+    rolling: p => `${p} zar atıyor…`, yourTurn: 'Sıra sizde, zara dokunun', tapDice: p => `${p}: zara dokunun`,
+    threeSixes: 'Üst üste üç altı! Sıra geçti', noMove: n => `${n} geldi, oynanacak piyon yok`, pick: n => `${n} geldi. Hangi piyon?`,
+    cut: p => `${p} bir piyon kırdı!`, home: 'Piyon eve ulaştı!', youWin: 'Kazandınız!', wins: p => `${p} kazandı!`, again: 'Tekrar oyna',
+  },
+  fa: {
+    label: 'فارسی', rtl: true, by: 'ربات سومون', who: 'با چه کسی بازی می‌کنید؟', modeBot: 'کامپیوتر', modeFriends: 'دوستان، یک گوشی',
+    total: 'تعداد بازیکنان', count: n => `${n} نفر`, play: 'شروع بازی', resume: 'ادامهٔ بازی قبلی', menu: 'منو', sound: 'صدا', roll: 'تاس بیندازید', language: 'زبان',
+    digits: '۰۱۲۳۴۵۶۷۸۹',
+    you: 'شما', bot: 'ربات', colors: ['قرمز', 'سبز', 'زرد', 'آبی'], ranks: ['اول', 'دوم', 'سوم', 'چهارم'],
+    rolling: p => `${p} تاس می‌اندازد…`, yourTurn: 'نوبت شماست، روی تاس بزنید', tapDice: p => `${p}: روی تاس بزنید`,
+    threeSixes: 'سه شش پشت سر هم! نوبت از دست رفت', noMove: n => `${n} آمد، مهره‌ای برای حرکت نیست`, pick: n => `${n} آمد. کدام مهره؟`,
+    cut: p => `${p} یک مهره زد!`, home: 'مهره به خانه رسید!', youWin: 'شما بردید!', wins: p => `${p} برنده شد!`, again: 'دوباره بازی کنید',
+  },
+};

@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>WEN LUDO</title>
+<script src="https://telegram.org/js/telegram-web-app.js" async onload="window.tgReady&&tgReady()"></script>
+<style>
+:root{--red:#e8323c;--green:#17a34a;--yellow:#f6b90b;--blue:#2377ea;--gold:#ffd25e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a1147;color:#fff;font-family:"Noto Sans Bengali","Nirmala UI",system-ui,sans-serif;touch-action:manipulation}
+body{background:radial-gradient(circle at 50% 35%,#4a35b5 0,#2a1b78 45%,#150c3d 100%)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:12px}
+.screen.on{display:flex}
+
+/* menu */
+#menu{gap:20px;overflow:auto}
+#logo{width:min(70vw,38vh,300px);filter:drop-shadow(0 12px 18px #0008)}
+.card{width:min(100%,370px);background:#0d0733a6;border:1px solid #ffffff24;border-radius:22px;padding:18px;display:grid;gap:14px}
+.label{font-size:14px;color:#cfc6ff;margin-bottom:7px}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;min-height:48px;border-radius:13px;background:#ffffff14;font-weight:600;font-size:15px;line-height:1.25}
+.seg button[aria-pressed=true]{background:#fff;color:#2a1b78}
+.big{min-height:56px;border-radius:17px;font-weight:800;font-size:20px;color:#4a2500;background:linear-gradient(#ffe596,#ffb51f);box-shadow:0 5px 0 #b46c00,0 12px 20px #0006}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 #b46c00}
+.big.alt{color:#fff;background:linear-gradient(#5b8dff,#2c5be0);box-shadow:0 5px 0 #1a3aa0}
+
+/* game */
+#game{justify-content:space-evenly;padding:6px 8px}
+.bar{width:100%;max-width:620px;display:flex;align-items:center;justify-content:space-between}
+.bar b{letter-spacing:2px;color:var(--gold);font-size:19px}
+.bar b{text-align:center;line-height:1.15}.bar small{display:block;font-size:13px;letter-spacing:0;color:#fff}
+#by{margin:-12px 0 -4px;padding:5px 22px;border-radius:99px;background:linear-gradient(#ff5a64,#c3141f);border:2px solid #ffd25e;font-weight:800;font-size:19px}
+body>#dice{display:none}
+#game{direction:ltr}[dir=rtl] #status{direction:rtl}
+#lang{flex-wrap:wrap}#lang button{flex:1 1 30%;min-height:40px;padding:0 9px;font-size:14px}
+.icon{width:44px;height:44px;border-radius:13px;background:#ffffff1c;display:grid;place-items:center}
+.icon svg{width:23px;height:23px;fill:none;stroke:#fff;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.icon.muted .wave{display:none}.icon:not(.muted) .cross{display:none}
+.row{width:var(--bs);display:flex;justify-content:space-between;gap:10px}
+.pl{text-align:left;flex:1;max-width:49%;display:flex;align-items:center;gap:8px;height:70px;padding:7px;border-radius:17px;background:#0d073380;border:2px solid transparent;opacity:.72;transition:.2s}
+.pl.right{flex-direction:row-reverse;text-align:right}
+.pl.none{visibility:hidden}
+.pl.active{opacity:1;border-color:var(--c);box-shadow:0 0 18px var(--c)}
+.pl .who{flex:1;min-width:0}
+.pl .name{unicode-bidi:plaintext;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .home{display:flex;gap:4px;margin-top:6px}.pl.right .home{justify-content:flex-end}
+.pl .home i{width:10px;height:10px;border-radius:50%;background:#ffffff30}.pl .home i.in{background:var(--c);box-shadow:0 0 0 1.5px #fff}
+.slot{width:54px;height:54px;flex:none;border-radius:13px;background:#ffffff14;display:grid;place-items:center}
+#board{width:var(--bs);height:var(--bs);display:block;touch-action:manipulation}
+#status{min-height:26px;font-size:16px;font-weight:600;text-align:center}
+
+/* dice */
+#dice{width:54px;height:54px;display:grid;place-items:center;perspective:260px}
+#dice.ready{animation:bob .8s ease-in-out infinite alternate}
+@keyframes bob{to{transform:scale(1.14)}}
+#cube{width:38px;height:38px;position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.7,.25,1)}
+.face{position:absolute;inset:0;border-radius:8px;background:radial-gradient(circle at 35% 30%,#fff,#dcdcec);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:5px;box-shadow:inset 0 0 5px #7778}
+.face i{width:7px;height:7px;border-radius:50%;place-self:center;background:#23204a}
+.face.one i{width:11px;height:11px;background:#e8323c}
+
+#over{background:#0a0528d9;gap:20px;z-index:3}
+#over h2{margin:0;font-size:29px;color:var(--gold);text-align:center}
+#ranks{width:min(100%,330px);display:grid;gap:9px}
+#ranks div{display:flex;gap:12px;align-items:center;padding:11px 15px;border-radius:14px;background:#ffffff17;font-weight:600}
+#ranks span{width:29px;height:29px;border-radius:50%;display:grid;place-items:center;background:var(--c);border:2px solid #fff;font-size:14px}
+#over .big{width:min(100%,330px)}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+@media (max-height:600px){.pl{height:58px}.pl .slot{transform:scale(.85)}#logo{width:19vh}#menu{gap:10px;justify-content:flex-start}}
+@media (prefers-reduced-motion:reduce){#dice.ready{animation:none}}
+</style>
+</head>
+<body>
+
+<section id="menu" class="screen on">
+  <svg id="logo" viewBox="0 0 300 250" role="img" aria-label="WEN LUDO">
+    <defs>
+      <linearGradient id="gd" x2="0" y2="1"><stop stop-color="#fff3b8"/><stop offset=".5" stop-color="#ffcb3d"/><stop offset="1" stop-color="#f08a00"/></linearGradient>
+      <linearGradient id="wh" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#cfd3f2"/></linearGradient>
+    </defs>
+    <g transform="translate(150 62) rotate(-10)">
+      <rect x="-46" y="-46" width="92" height="92" rx="20" fill="url(#wh)" stroke="#fff" stroke-width="3"/>
+      <circle cx="-22" cy="-22" r="11" fill="#e8323c"/><circle cx="22" cy="-22" r="11" fill="#17a34a"/>
+      <circle cx="-22" cy="22" r="11" fill="#2377ea"/><circle cx="22" cy="22" r="11" fill="#f6b90b"/>
+    </g>
+    <g font-family="Arial Black,Arial,sans-serif" font-weight="900" text-anchor="middle" stroke-linejoin="round" paint-order="stroke">
+      <text x="150" y="178" font-size="80" fill="url(#gd)" stroke="#5a2500" stroke-width="12">WEN</text>
+      <text x="150" y="236" font-size="55" letter-spacing="5" fill="url(#wh)" stroke="#1c1060" stroke-width="11">LUDO</text>
+    </g>
+  </svg>
+  <div id="by" data-t="by"></div>
+  <div class="card">
+    <div class="seg" id="lang" role="group"></div>
+    <div><div class="label" data-t="who"></div>
+      <div class="seg" id="mode"><button data-v="bot" data-t="modeBot"></button><button data-v="friends" data-t="modeFriends"></button></div></div>
+    <div><div class="label" data-t="total"></div>
+      <div class="seg" id="count"><button data-v="2"></button><button data-v="3"></button><button data-v="4"></button></div></div>
+    <button class="big" id="play" data-t="play"></button>
+    <button class="big alt" id="resume" data-t="resume" hidden></button>
+  </div>
+</section>
+
+<section id="game" class="screen">
+  <div class="bar">
+    <button class="icon" id="back" aria-label="মেনু"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <b>WEN LUDO<small data-t="by"></small></b>
+    <button class="icon" id="sound" aria-label="শব্দ"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M16 9a4 4 0 010 6M18.5 6.500a8 8 0 010 11"/><path class="cross" d="M17 10l4 4M21 10l-4 4"/></svg></button>
+  </div>
+  <div class="row"><div class="pl" id="p0"></div><div class="pl right" id="p1"></div></div>
+  <canvas id="board"></canvas>
+  <div class="row"><div class="pl" id="p3"></div><div class="pl right" id="p2"></div></div>
+  <div id="status" role="status"></div>
+</section>
+
+<section id="over" class="screen">
+  <h2 id="overTitle"></h2><div id="ranks"></div>
+  <button class="big" id="again" data-t="again"></button><button class="big alt" id="toMenu" data-t="menu"></button>
+</section>
+<canvas id="confetti"></canvas>
+<button id="dice" aria-label="ছক্কা চালুন"><div id="cube"></div></button>
+
+<script src="rules.js"></script>
+<script src="lang.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const L = window.Ludo;
+const COLORS = [
+  { c: '#e8323c', light: '#ff8a8a', dark: '#97101c' },
+  { c: '#17a34a', light: '#6fe39a', dark: '#07602a' },
+  { c: '#f6b90b', light: '#ffe68a', dark: '#a86f00' },
+  { c: '#2377ea', light: '#8cc0ff', dark: '#0d3f93' },
+];
+const SEATS = { 2: [3, 1], 3: [3, 0, 1], 4: [3, 0, 1, 2] };
+const num = n => (T.digits ? String(n).replace(/\d/g, d => T.digits[d]) : String(n));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem('wenludo.' + k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem('wenludo.' + k, JSON.stringify(v)); } catch {} },
+};
+
+/* ---------- Language ---------- */
+let langKey = 'en', T = LANGS.en;
+function setLang(key, save) {
+  if (!LANGS[key]) return;
+  langKey = key; T = LANGS[key];
+  if (save) store.set('lang', key);
+  document.documentElement.lang = key; document.documentElement.dir = T.rtl ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T[e.dataset.t]; });
+  document.querySelectorAll('#count button').forEach(b => { b.textContent = T.count(num(b.dataset.v)); });
+  [['back', 'menu'], ['sound', 'sound'], ['dice', 'roll'], ['lang', 'language']].forEach(([id, k]) => $(id).setAttribute('aria-label', T[k]));
+  document.querySelectorAll('#lang button').forEach(b => b.setAttribute('aria-pressed', b.lang === key));
+}
+const isoLang = code => { const k = String(code || '').slice(0, 2).toLowerCase(); return LANGS[k] ? k : null; };
+function firstLang() {
+  Object.entries(LANGS).forEach(([k, l]) => {
+    const b = document.createElement('button');
+    b.lang = k; b.textContent = l.label; b.onclick = () => setLang(k, true); $('lang').append(b);
+  });
+  // A new choice made in the bot arrives in the address; otherwise the choice made here stays
+  const fromBot = isoLang(new URLSearchParams(location.search).get('lang'));
+  if (fromBot && fromBot !== store.get('botLang')) { store.set('botLang', fromBot); store.set('lang', fromBot); }
+  setLang(isoLang(store.get('lang')) || isoLang(navigator.language) || 'en');
+}
+
+/* ---------- Telegram ---------- */
+let tg = null;
+function tgReady() {
+  tg = window.Telegram && Telegram.WebApp;
+  if (!tg || !tg.initData) { tg = null; return; }
+  tg.ready(); tg.expand();
+  if (!store.get('lang')) setLang(isoLang(tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code));
+  const attempt = f => { try { f(); } catch {} }; // older Telegram versions lack some of these
+  attempt(() => tg.setHeaderColor('#1a1147'));
+  attempt(() => tg.setBackgroundColor('#1a1147'));
+  attempt(() => tg.disableVerticalSwipes());
+  attempt(() => tg.BackButton.onClick(showMenu));
+  tg.onEvent('viewportChanged', resize);
+}
+const buzz = kind => { try { tg && tg.HapticFeedback.impactOccurred(kind); } catch {} };
+const myName = () => (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) || T.you;
+
+/* ---------- Sound ---------- */
+let muted = !!store.get('muted'), ac = null;
+function tone(freq, at = 0, dur = .12, type = 'sine', vol = .2, slide = 0) {
+  if (muted || !ac) return;
+  const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur);
+}
+const sfx = {
+  roll() { for (let i = 0; i < 7; i++) tone(170 + Math.random() * 240, i * .075, .05, 'square', .07); },
+  step() { tone(620, 0, .07, 'triangle', .2, 820); },
+  out() { tone(420, 0, .2, 'triangle', .25, 950); },
+  hit() { tone(420, 0, .4, 'sawtooth', .15, 70); tone(110, .05, .3, 'square', .1, 45); },
+  home() { [660, 830, 990, 1320].forEach((f, i) => tone(f, i * .09, .22, 'triangle', .22)); },
+  win() { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, i * .13, .32, 'triangle', .25)); },
+};
+addEventListener('pointerdown', () => {
+  try { ac = ac || new (window.AudioContext || webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); } catch {}
+}, true);
+
+/* ---------- Board picture ---------- */
+const cv = $('board'), cx = cv.getContext('2d');
+let S = 0, U = 0, PAD = 0, base = null;
+const px = v => PAD + v * U;
+
+function star(g, x, y, r, fill, stroke) {
+  g.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .46 : r;
+    g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q);
+  }
+  g.closePath(); g.fillStyle = fill; g.fill(); g.strokeStyle = stroke; g.lineWidth = U * .05; g.stroke();
+}
+
+function paintBase() {
+  base = document.createElement('canvas'); base.width = base.height = S;
+  const g = base.getContext('2d');
+  // golden frame
+  let gr = g.createLinearGradient(0, 0, S, S);
+  gr.addColorStop(0, '#fff0ae'); gr.addColorStop(.35, '#f0a81c'); gr.addColorStop(.6, '#ffdf7a'); gr.addColorStop(1, '#b86f05');
+  g.fillStyle = gr; g.beginPath(); g.roundRect(0, 0, S, S, U * .65); g.fill();
+  g.fillStyle = '#5b3203'; g.beginPath(); g.roundRect(PAD * .68, PAD * .68, S - PAD * 1.36, S - PAD * 1.36, U * .25); g.fill();
+  g.fillStyle = '#fdfbf4'; g.fillRect(PAD, PAD, U * 15, U * 15);
+
+  const square = (x, y, color) => {
+    g.fillStyle = color || '#fffdf8'; g.fillRect(px(x), px(y), U, U);
+    if (color) { g.fillStyle = '#ffffff2b'; g.fillRect(px(x), px(y), U, U * .45); }
+    g.strokeStyle = '#a9a3bd'; g.lineWidth = Math.max(1, U * .035); g.strokeRect(px(x), px(y), U, U);
+  };
+  L.TRACK.forEach(([x, y]) => square(x, y));
+  COLORS.forEach((col, s) => {
+    const [x, y] = L.TRACK[s * 13]; square(x, y, col.c);
+    for (let p = 51; p < 56; p++) square(...L.cell(s, p), col.c);
+  });
+  L.SAFE.forEach(i => {
+    const [x, y] = L.TRACK[i], start = i % 13 === 0;
+    star(g, px(x + .5), px(y + .52), U * .36, start ? '#ffffffd9' : '#e4dff5', start ? '#0003' : '#8d84ad');
+  });
+  // entrance arrows into each lane
+  COLORS.forEach((col, s) => {
+    const [x, y] = L.cell(s, 50), [, , dx, dy] = L.LANES[s];
+    g.save(); g.translate(px(x + .5), px(y + .5)); g.rotate(Math.atan2(dy, dx));
+    g.fillStyle = col.c; g.beginPath();
+    [[-.3, -.1], [.02, -.1], [.02, -.27], [.33, 0], [.02, .27], [.02, .1], [-.3, .1]].forEach(([a, b]) => g.lineTo(a * U, b * U));
+    g.fill(); g.restore();
+  });
+  // yards
+  COLORS.forEach((col, s) => {
+    const [x, y] = L.YARDS[s];
+    gr = g.createLinearGradient(px(x), px(y), px(x + 6), px(y + 6));
+    gr.addColorStop(0, col.light); gr.addColorStop(.3, col.c); gr.addColorStop(1, col.dark);
+    g.fillStyle = gr; g.fillRect(px(x), px(y), U * 6, U * 6);
+    g.strokeStyle = '#0003'; g.lineWidth = U * .05; g.strokeRect(px(x), px(y), U * 6, U * 6);
+    g.save(); g.shadowColor = '#0007'; g.shadowBlur = U * .35; g.shadowOffsetY = U * .1;
+    g.fillStyle = '#fffdf8'; g.beginPath(); g.roundRect(px(x + .85), px(y + .85), U * 4.3, U * 4.3, U * .8); g.fill(); g.restore();
+    for (let t = 0; t < 4; t++) {
+      const [a, b] = L.cell(s, -1, t), X = px(a + .5), Y = px(b + .5);
+      gr = g.createRadialGradient(X, Y, U * .2, X, Y, U * .82);
+      gr.addColorStop(0, col.dark); gr.addColorStop(1, col.c);
+      g.fillStyle = gr; g.beginPath(); g.arc(X, Y, U * .8, 0, 7); g.fill();
+      g.strokeStyle = col.light; g.lineWidth = U * .08; g.stroke();
+    }
+  });
+  // centre
+  const mid = px(7.5), a = px(6), b = px(9);
+  [[a, a, a, b], [a, a, b, a], [b, a, b, b], [a, b, b, b]].forEach(([x1, y1, x2, y2], s) => {
+    gr = g.createRadialGradient(mid, mid, 0, mid, mid, U * 2);
+    gr.addColorStop(0, COLORS[s].light); gr.addColorStop(1, COLORS[s].c);
+    g.fillStyle = gr; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(mid, mid); g.closePath(); g.fill();
+    g.strokeStyle = '#fff'; g.lineWidth = U * .07; g.stroke();
+  });
+  star(g, mid, mid, U * .5, '#ffd84f', '#a86f00');
+}
+
+function pawn(g, x, y, k, col) { // x,y = where it stands
+  const u = U * k;
+  g.fillStyle = '#0005'; g.beginPath(); g.ellipse(x + u * .06, y + u * .03, u * .4, u * .16, 0, 0, 7); g.fill();
+  let gr = g.createLinearGradient(x - u * .38, 0, x + u * .38, 0);
+  gr.addColorStop(0, col.dark); gr.addColorStop(.32, col.light); gr.addColorStop(.6, col.c); gr.addColorStop(1, col.dark);
+  g.lineWidth = u * .055; g.strokeStyle = '#fff'; g.lineJoin = 'round'; g.fillStyle = gr;
+  g.beginPath(); g.moveTo(x - u * .37, y - u * .08);
+  g.quadraticCurveTo(x - u * .13, y - u * .32, x - u * .13, y - u * .68);
+  g.lineTo(x + u * .13, y - u * .68);
+  g.quadraticCurveTo(x + u * .13, y - u * .32, x + u * .37, y - u * .08);
+  g.quadraticCurveTo(x, y + u * .19, x - u * .37, y - u * .08);
+  g.closePath(); g.stroke(); g.fill();
+  g.beginPath(); g.ellipse(x, y - u * .62, u * .22, u * .075, 0, 0, 7); g.stroke(); g.fill();
+  const hy = y - u * .86;
+  gr = g.createRadialGradient(x - u * .1, hy - u * .11, u * .02, x, hy, u * .29);
+  gr.addColorStop(0, '#fff'); gr.addColorStop(.28, col.light); gr.addColorStop(.68, col.c); gr.addColorStop(1, col.dark);
+  g.fillStyle = gr; g.beginPath(); g.arc(x, hy, u * .27, 0, 7); g.stroke(); g.fill();
+}
+
+/* ---------- Drawing the tokens ---------- */
+let game = null, G = 0, picks = [], onPick = null, moving = null, dirty = true, spots = [];
+
+function layout() { // every token's resting place, fanned out when several share a square
+  const groups = new Map(); spots = [];
+  game.players.forEach((p, i) => p.tokens.forEach((pos, t) => {
+    if (moving && moving.i === i && moving.t === t) return;
+    const c = L.cell(p.seat, pos, t), k = c.map(v => v.toFixed(1)).join();
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push({ i, t, c });
+  }));
+  groups.forEach(list => list.forEach((o, n) => {
+    const many = list.length, w = many > 1 ? Math.min(.62, .24 * (many - 1)) : 0;
+    const off = many > 1 ? -w / 2 + w * n / (many - 1) : 0;
+    spots.push({ i: o.i, t: o.t, x: px(o.c[0] + .5 + off), y: px(o.c[1] + .82), k: many > 1 ? .8 : 1 });
+  }));
+  spots.sort((a, b) => a.y - b.y);
+}
+
+function draw(now) {
+  requestAnimationFrame(draw);
+  if (!game || !base || !(dirty || moving || picks.length)) return;
+  dirty = false;
+  cx.clearRect(0, 0, S, S); cx.drawImage(base, 0, 0);
+  layout();
+  spots.forEach(s => {
+    const can = picks.some(m => m.token === s.t) && s.i === game.turn;
+    let lift = 0;
+    if (can) {
+      const w = (Math.sin(now / 150) + 1) / 2; lift = w * U * .16;
+      cx.strokeStyle = '#fff'; cx.lineWidth = U * .12; cx.beginPath(); cx.arc(s.x, s.y - U * .3, U * (.56 + w * .14), 0, 7); cx.stroke();
+      cx.strokeStyle = '#1a1147'; cx.lineWidth = U * .05; cx.stroke();
+    }
+    pawn(cx, s.x, s.y - lift, s.k, COLORS[game.players[s.i].seat]);
+  });
+  if (moving) {
+    const f = Math.min(1, Math.max(0, (performance.now() - moving.t0) / moving.dur));
+    const x = moving.a[0] + (moving.b[0] - moving.a[0]) * f, y = moving.a[1] + (moving.b[1] - moving.a[1]) * f;
+    pawn(cx, px(x + .5), px(y + .82) - Math.sin(f * Math.PI) * U * moving.hop, 1.12, COLORS[game.players[moving.i].seat]);
+  }
+}
+
+async function glide(i, t, a, b, dur, hop) {
+  moving = { i, t, a, b, dur, hop, t0: performance.now() };
+  await sleep(dur);
+}
+
+function resize() {
+  const w = innerWidth, h = innerHeight, small = h <= 600;
+  const size = Math.floor(Math.max(220, Math.min(w - 16, h - (small ? 215 : 250), 620)));
+  document.documentElement.style.setProperty('--bs', size + 'px');
+  S = Math.round(size * Math.min(3, devicePixelRatio || 1));
+  cv.width = cv.height = S; PAD = S * .024; U = (S - PAD * 2) / 15;
+  paintBase(); dirty = true;
+}
+addEventListener('resize', resize);
+
+/* ---------- Dice ---------- */
+const PIPS = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+const TURN = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [0, 180] };
+for (let n = 1; n <= 6; n++) {
+  const f = document.createElement('div'); f.className = 'face' + (n === 1 ? ' one' : '');
+  f.style.transform = `rotateX(${-TURN[n][0]}deg) rotateY(${-TURN[n][1]}deg) translateZ(19px)`;
+  PIPS[n].forEach(p => { const d = document.createElement('i'); d.style.gridArea = `${Math.ceil(p / 3)} / ${(p - 1) % 3 + 1}`; f.append(d); });
+  $('cube').append(f);
+}
+function randomDie() { // every number equally likely
+  const a = new Uint8Array(1);
+  do crypto.getRandomValues(a); while (a[0] >= 252);
+  return a[0] % 6 + 1;
+}
+let spin = 0, onRoll = null;
+async function rollTo(n) {
+  spin += 720; sfx.roll(); buzz('medium');
+  $('cube').style.transform = `rotateX(${TURN[n][0] + spin}deg) rotateY(${TURN[n][1] + spin}deg)`;
+  await sleep(760);
+}
+$('dice').onclick = () => { if (onRoll) { const f = onRoll; onRoll = null; f(); } };
+
+/* ---------- Game flow ---------- */
+const say = t => { $('status').textContent = t; };
+function nameOf(i) {
+  const p = game.players[i];
+  if (p.bot) return game.players.length > 2 ? `${T.bot} ${num(i)}` : T.bot;
+  return game.players.some(q => q.bot) ? myName() : T.colors[p.seat];
+}
+
+function panels() {
+  for (let s = 0; s < 4; s++) {
+    const i = game.players.findIndex(p => p.seat === s), el = $('p' + s);
+    el.style.setProperty('--c', COLORS[s].c);
+    el.classList.toggle('none', i < 0);
+    el.classList.toggle('active', i === game.turn && !game.over);
+    if (i < 0) continue;
+    if (!el.firstChild) el.innerHTML = '<div class="slot"></div><div class="who"><div class="name"></div><div class="home"><i></i><i></i><i></i><i></i></div></div>';
+    const rank = game.ranks.indexOf(i), home = game.players[i].tokens.filter(p => p === L.HOME).length;
+    el.querySelector('.name').textContent = nameOf(i) + (rank >= 0 ? ` (${T.ranks[rank]})` : '');
+    el.querySelectorAll('.home i').forEach((d, n) => d.classList.toggle('in', n < home));
+    if (i === game.turn) el.querySelector('.slot').append($('dice'));
+  }
+}
+
+async function play() {
+  const g = ++G, dead = () => g !== G;
+  picks = []; onPick = onRoll = moving = null; dirty = true;
+  while (!game.over) {
+    store.set('save', game); panels();
+    const who = game.turn, p = game.players[who], bot = p.bot;
+    if (bot) { say(T.rolling(nameOf(who))); await sleep(550); }
+    else {
+      say(game.players.some(q => q.bot) ? T.yourTurn : T.tapDice(nameOf(who)));
+      $('dice').classList.add('ready');
+      await new Promise(r => { onRoll = r; });
+      $('dice').classList.remove('ready');
+    }
+    if (dead()) return;
+    const die = randomDie(); await rollTo(die); if (dead()) return;
+
+    if (L.noteRoll(game, die)) {
+      say(T.threeSixes); await sleep(1100); if (dead()) return;
+      L.nextTurn(game); continue;
+    }
+    const moves = L.legalMoves(game, die);
+    if (!moves.length) {
+      say(T.noMove(num(die))); await sleep(850); if (dead()) return;
+      L.nextTurn(game); continue;
+    }
+    let move;
+    const sameMove = moves.every(m => m.from === moves[0].from);
+    if (bot) { await sleep(250); move = L.chooseMove(game, moves); }
+    else if (sameMove) move = moves[0];
+    else {
+      say(T.pick(num(die)));
+      picks = moves; move = await new Promise(r => { onPick = r; }); picks = [];
+    }
+    if (dead()) return;
+
+    // walk square by square
+    const seat = p.seat;
+    if (move.from < 0) { sfx.out(); await glide(who, move.token, L.cell(seat, -1, move.token), L.cell(seat, 0), 330, 1); }
+    else for (let s = move.from; s < move.to; s++) {
+      sfx.step(); await glide(who, move.token, L.cell(seat, s), L.cell(seat, s + 1), 150, .42);
+      if (dead()) return;
+    }
+    if (dead()) return;
+    const res = L.applyMove(game, move, die); moving = null; dirty = true;
+
+    for (const v of res.captured) {
+      const q = game.players[v.player];
+      say(T.cut(nameOf(who))); sfx.hit(); buzz('heavy');
+      await glide(v.player, v.token, L.cell(q.seat, v.from), L.cell(q.seat, -1, v.token), 520, 2.2);
+      if (dead()) return;
+      moving = null; dirty = true;
+    }
+    if (res.reachedHome) { sfx.home(); buzz('light'); say(T.home); panels(); await sleep(450); if (dead()) return; }
+    if (res.finished && !p.bot) party(1800);
+    if (!res.again) L.nextTurn(game);
+    await sleep(170); if (dead()) return;
+  }
+  store.set('save', null); panels(); finish();
+}
+
+cv.addEventListener('pointerdown', e => {
+  if (!onPick) return;
+  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * S / r.width, y = (e.clientY - r.top) * S / r.height;
+  let best = null, dist = U * 1.15;
+  spots.forEach(s => {
+    const m = s.i === game.turn && picks.find(q => q.token === s.t), d = Math.hypot(s.x - x, s.y - U * .4 - y);
+    if (m && d < dist) { best = m; dist = d; }
+  });
+  if (best) { const f = onPick; onPick = null; f(best); }
+});
+
+function finish() {
+  const humans = game.players.filter(p => !p.bot), first = game.players[game.ranks[0]];
+  $('overTitle').textContent = humans.length === 1 && !first.bot ? T.youWin : T.wins(nameOf(game.ranks[0]));
+  $('ranks').replaceChildren(...game.ranks.map((i, n) => {
+    const d = document.createElement('div'), b = document.createElement('span');
+    d.style.setProperty('--c', COLORS[game.players[i].seat].c); b.textContent = num(n + 1);
+    d.append(b, nameOf(i)); return d;
+  }));
+  $('over').classList.add('on');
+  if (!first.bot) { sfx.win(); party(4500); }
+}
+
+/* ---------- Confetti ---------- */
+function party(ms) {
+  const c = $('confetti'), g = c.getContext('2d'), end = performance.now() + ms;
+  c.width = innerWidth; c.height = innerHeight;
+  const bits = Array.from({ length: 130 }, () => ({
+    x: Math.random() * c.width, y: -Math.random() * c.height, v: 2 + Math.random() * 3.5, a: Math.random() * 6, s: 6 + Math.random() * 7, c: COLORS[Math.random() * 4 | 0].c,
+  }));
+  (function step(now) {
+    g.clearRect(0, 0, c.width, c.height);
+    if (now > end) return;
+    bits.forEach(b => {
+      b.y += b.v; b.a += .09; b.x += Math.sin(b.a) * 1.3; if (b.y > c.height) b.y = -12;
+      g.save(); g.translate(b.x, b.y); g.rotate(b.a); g.fillStyle = b.c; g.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); g.restore();
+    });
+    requestAnimationFrame(step);
+  })(performance.now());
+}
+
+/* ---------- Menu ---------- */
+const opt = Object.assign({ mode: 'bot', count: '2' }, store.get('opt'));
+function syncMenu() {
+  ['mode', 'count'].forEach(k => $(k).querySelectorAll('button').forEach(b => {
+    b.setAttribute('aria-pressed', b.dataset.v === opt[k]);
+    b.onclick = () => { opt[k] = b.dataset.v; store.set('opt', opt); syncMenu(); };
+  }));
+  $('resume').hidden = !store.get('save');
+}
+function showMenu() {
+  G++; onRoll = onPick = null; picks = [];
+  $('dice').classList.remove('ready');
+  $('game').classList.remove('on'); $('over').classList.remove('on'); $('menu').classList.add('on');
+  try { tg && tg.BackButton.hide(); } catch {}
+  syncMenu();
+}
+function openGame() {
+  $('menu').classList.remove('on'); $('over').classList.remove('on'); $('game').classList.add('on');
+  try { tg && tg.BackButton.show(); } catch {}
+  resize(); play();
+}
+function start() {
+  const friends = opt.mode === 'friends';
+  game = L.newGame(SEATS[opt.count].map((seat, n) => ({
+    seat, bot: !friends && n > 0,
+  })));
+  openGame();
+}
+$('play').onclick = $('again').onclick = start;
+$('resume').onclick = () => { game = store.get('save'); game ? openGame() : syncMenu(); };
+$('back').onclick = $('toMenu').onclick = showMenu;
+$('sound').onclick = () => { muted = !muted; store.set('muted', muted); $('sound').classList.toggle('muted', muted); };
+$('sound').classList.toggle('muted', muted);
+
+firstLang(); if (window.Telegram) tgReady();
+syncMenu(); resize(); requestAnimationFrame(draw);
+</script>
+</body>
+</html>
